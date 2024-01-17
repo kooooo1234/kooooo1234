@@ -13,6 +13,7 @@ import android.util.Log;
 import android.util.SparseArray;
 import android.view.MenuItem;
 
+import com.ittianyu.bottomnavigationviewexsample.BaseFragment;
 import com.ittianyu.bottomnavigationviewexsample.R;
 import com.ittianyu.bottomnavigationviewexsample.databinding.ActivityWithViewPagerBinding;
 
@@ -20,12 +21,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class WithViewPagerActivity extends AppCompatActivity {
-    private static final String TAG = WithViewPagerActivity.class.getCanonicalName();
+    private static final String TAG = WithViewPagerActivity.class.getSimpleName();
     private ActivityWithViewPagerBinding bind;
     private VpAdapter adapter;
 
     // collections
-    private SparseArray<Integer> fragmentMap;// used for change ViewPager selected item
+    private SparseArray<Integer> items;// used for change ViewPager selected item
     private List<Fragment> fragments;// used for ViewPager adapter
 
     @Override
@@ -52,7 +53,7 @@ public class WithViewPagerActivity extends AppCompatActivity {
      */
     private void initData() {
         fragments = new ArrayList<>(3);
-        fragmentMap = new SparseArray<>(3);
+        items = new SparseArray<>(3);
 
         // create music fragment and add it
         BaseFragment musicFragment = new BaseFragment();
@@ -77,10 +78,10 @@ public class WithViewPagerActivity extends AppCompatActivity {
         fragments.add(backupFragment);
         fragments.add(friendsFragment);
 
-        // add to fragmentMap for change ViewPager item
-        fragmentMap.put(R.id.menu_music, 0);
-        fragmentMap.put(R.id.menu_backup, 1);
-        fragmentMap.put(R.id.menu_friends, 2);
+        // add to items for change ViewPager item
+        items.put(R.id.menu_music, 0);
+        items.put(R.id.menu_backup, 1);
+        items.put(R.id.menu_friends, 2);
 
         // set adapter
         adapter = new VpAdapter(getSupportFragmentManager(), fragments);
@@ -93,6 +94,8 @@ public class WithViewPagerActivity extends AppCompatActivity {
     private void initEvent() {
         // set listener to change the current item of view pager when click bottom nav item
         bind.bnve.setOnNavigationItemSelectedListener(new BottomNavigationView.OnNavigationItemSelectedListener() {
+            private int previousPosition = -1;
+
             @Override
             public boolean onNavigationItemSelected(@NonNull MenuItem item) {
 //                int id = 0;
@@ -107,11 +110,20 @@ public class WithViewPagerActivity extends AppCompatActivity {
 //                        id = 2;
 //                        break;
 //                }
-//                bind.vp.setCurrentItem(id, false);
+//                if(previousPosition != id) {
+//                  bind.vp.setCurrentItem(id, false);
+//                  previousPosition = id;
+//                }
 
                 // you can write as above.
                 // I recommend this method. You can change the item order or counts without update code here.
-                bind.vp.setCurrentItem(fragmentMap.get(item.getItemId()));
+                int position = items.get(item.getItemId());
+                if (previousPosition != position) {
+                    // only set item when item changed
+                    previousPosition = position;
+                    Log.i(TAG, "-----bnve-------- previous item:" + bind.bnve.getCurrentItem() + " current item:" + position + " ------------------");
+                    bind.vp.setCurrentItem(position);
+                }
                 return true;
             }
         });
@@ -125,12 +137,8 @@ public class WithViewPagerActivity extends AppCompatActivity {
 
             @Override
             public void onPageSelected(int position) {
-                // check whether current item is equal position
-                if (bind.bnve.getCurrentItem() != position) {
-                    // only set item when scroll view pager by hand
-                    bind.bnve.setCurrentItem(position);
-                    Log.i(TAG, "setCurrentItem:" + position);
-                }
+                Log.i(TAG, "-----ViewPager-------- previous item:" + bind.bnve.getCurrentItem() + " current item:" + position + " ------------------");
+                bind.bnve.setCurrentItem(position);
             }
 
             @Override
